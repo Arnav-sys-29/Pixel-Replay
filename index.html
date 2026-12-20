@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelReplay</title>
+
+  <!-- Google Fonts: Space Grotesk (wordmark & headings) and Inter (UI/body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       Design Tokens: Tactile Architectural Printmaking Studio
+       ========================================================================== */
+    :root {
+      --bg: #F2F3F5;
+      --surface: #FFFFFF;
+      --surface-subtle: #EAECEF;
+      --checker-dark: #DFE3E8;
+      --border: #D5D9E2;
+      --text: #14161A;
+      --text-muted: #525866;
+      --accent: #1F4FE0;
+      --accent-hover: #173EB5;
+      --danger: #C42B2B;
+
+      /* Strictly 3 body font sizes */
+      --text-heading: 1.0625rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      /* Font families */
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Geometry & motion */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration: 160ms;
+    }
+
+    /* ==========================================================================
+       Base Reset & Typography
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      line-height: 1.45;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       Compact Sticky Header (56px)
+       ========================================================================== */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 56px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .wordmark-grid-icon {
+      width: 14px;
+      height: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .wordmark-grid-icon span {
+      background-color: var(--text);
+      border-radius: 1px;
+    }
+
+    .wordmark-grid-icon span:nth-child(2) {
+      background-color: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .status-divider {
+      width: 1px;
+      height: 14px;
+      background-color: var(--border);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 0.4375rem 0.875rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease-out),
+                  border-color var(--duration) var(--ease-out),
+                  color var(--duration) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .header-btn:hover:not(:disabled) {
+      background-color: var(--surface-subtle);
+      border-color: #BFC5D2;
+    }
+
+    .header-btn.is-danger:hover:not(:disabled) {
+      color: var(--danger);
+      border-color: var(--danger);
+      background-color: #FDF2F2;
+    }
+
+    .header-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       Main Studio Workspace (2-Column Responsive Grid)
+       ========================================================================== */
+    .workspace {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ==========================================================================
+       Left / Center Stage: 16x16 Pixel Grid Mat Frame
+       ========================================================================== */
+    .stage-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .board-mat {
+      width: 100%;
+      max-width: 576px;
+      background-color: var(--surface);
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .pixel-grid {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      grid-template-rows: repeat(16, 1fr);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      cursor: crosshair;
+      position: relative;
+    }
+
+    .pixel-grid.is-replaying {
+      cursor: not-allowed;
+    }
+
+    .pixel-cell {
+      width: 100%;
+      height: 100%;
+      background-color: var(--surface-subtle);
+      position: relative;
+    }
+
+    /* Subtle checkerboard transparency pattern for empty cells */
+    .pixel-cell[data-checker="dark"]:not(.is-painted) {
+      background-color: var(--checker-dark);
+    }
+
+    /* Optional crisp gridlines */
+    .pixel-grid.show-gridlines .pixel-cell {
+      box-shadow: inset 0 0 0 0.5px rgba(20, 22, 26, 0.08);
+    }
+
+    /* Subtle hover highlight when interactive */
+    .pixel-grid:not(.is-replaying) .pixel-cell:hover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 2px var(--accent);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Stage Bottom Status & Progress Bar */
+    .stage-footer {
+      width: 100%;
+      max-width: 576px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .replay-progress-wrap {
+      flex: 1 1 200px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background-color: var(--surface-subtle);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-radius: 3px;
+      transition: width var(--duration) var(--ease-out);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       Right Studio Inspector Panel
+       ========================================================================== */
+    .inspector {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-section {
+      padding: 1.125rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .inspector-section:first-child {
+      padding-top: 0;
+    }
+
+    .inspector-section:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .section-meta {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Connected Segmented Control (Tools & Speed) */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .segmented-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 0.5rem 0.375rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease-out),
+                  color var(--duration) var(--ease-out);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover:not(:disabled) {
+      color: var(--text);
+    }
+
+    .segmented-btn[aria-checked="true"] {
+      background-color: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(20, 22, 26, 0.08);
+    }
+
+    .segmented-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Dimmed lock state during replay */
+    .is-locked {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Color Swatches (8x2 Grid) & Native Picker */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.4375rem;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      border: 1px solid rgba(20, 22, 26, 0.14);
+      padding: 0;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-out),
+                  box-shadow var(--duration) var(--ease-out);
+    }
+
+    .swatch-btn:hover:not(:disabled) {
+      transform: scale(1.08);
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+      transform: scale(1.04);
+    }
+
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.4375rem 0.625rem;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .color-picker-input {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-picker-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-picker-input::-webkit-color-swatch {
+      border: none;
+      border-radius: 3px;
+    }
+
+    .color-picker-label {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .hex-readout {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* History Controls */
+    .history-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 0.5625rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease-out),
+                  border-color var(--duration) var(--ease-out);
+      text-align: center;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background-color: var(--surface-subtle);
+      border-color: #BFC5D2;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Primary Replay CTA Button */
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-body);
+      font-weight: 600;
+      padding: 0.6875rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease-out),
+                  transform var(--duration) var(--ease-out);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .primary-btn.is-stop {
+      background-color: var(--danger);
+    }
+
+    .primary-btn.is-stop:hover:not(:disabled) {
+      background-color: #A52222;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .replay-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       Responsive Breakpoints & Reduced Motion
+       ========================================================================== */
+    @media (max-width: 880px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 1.25rem 1rem 2.5rem;
+        gap: 1.25rem;
+      }
+
+      .stage-panel,
+      .inspector {
+        padding: 1.25rem;
+      }
+
+      .header-inner {
+        padding: 0.5rem 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Compact Top Studio Header -->
+  <header class="studio-header">
+    <div class="header-inner">
+      <a href="#studio-workspace" class="wordmark" aria-label="PixelReplay studio">
+        <span class="wordmark-grid-icon" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        PixelReplay
+      </a>
+
+      <div class="header-right">
+        <output class="header-status tabular" aria-live="off">
+          <span id="coordReadout">Cell –, –</span>
+          <span class="status-divider" aria-hidden="true"></span>
+          <span id="strokeReadout">0 strokes</span>
+        </output>
+
+        <div class="header-actions">
+          <button type="button" id="btnExportPng" class="header-btn">Export PNG</button>
+          <button type="button" id="btnClearBoard" class="header-btn is-danger">Clear board</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Studio Workspace -->
+  <main id="studio-workspace" class="workspace">
+    <!-- Left / Center Stage: 16x16 Interactive DOM Grid -->
+    <section class="stage-panel" aria-label="Pixel art canvas">
+      <div class="board-mat">
+        <div
+          id="pixelGrid"
+          class="pixel-grid show-gridlines"
+          role="grid"
+          aria-label="16 by 16 pixel art grid"
+        ></div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="replay-progress-wrap" aria-label="Replay progress">
+          <div class="progress-track">
+            <div id="replayProgressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <label class="toggle-label">
+          <input type="checkbox" id="toggleGridlines" checked>
+          Show gridlines
+        </label>
+      </div>
+    </section>
+
+    <!-- Right Studio Inspector -->
+    <aside class="inspector" aria-label="Studio tools and controls">
+      <!-- Section 1: Tools -->
+      <div id="toolsSection" class="inspector-section">
+        <div class="section-title-row">
+          <h2 class="section-heading">Tools</h2>
+          <span class="section-meta">B, E, G</span>
+        </div>
+
+        <div class="segmented-control" role="radiogroup" aria-label="Drawing tool">
+          <button type="button" class="segmented-btn" data-tool="brush" role="radio" aria-checked="true">Brush</button>
+          <button type="button" class="segmented-btn" data-tool="eraser" role="radio" aria-checked="false">Eraser</button>
+          <button type="button" class="segmented-btn" data-tool="fill" role="radio" aria-checked="false">Fill</button>
+        </div>
+      </div>
+
+      <!-- Section 2: Color -->
+      <div id="colorSection" class="inspector-section">
+        <div class="section-title-row">
+          <h2 class="section-heading">Color</h2>
+          <span id="hexReadout" class="hex-readout tabular">#1F4FE0</span>
+        </div>
+
+        <div id="swatchGrid" class="swatch-grid" role="group" aria-label="Studio color palette"></div>
+
+        <div class="custom-color-row">
+          <label for="colorPicker" class="color-picker-wrap">
+            <input type="color" id="colorPicker" class="color-picker-input" value="#1F4FE0">
+            <span class="color-picker-label">Custom color</span>
+          </label>
+          <span class="section-meta">Picker</span>
+        </div>
+      </div>
+
+      <!-- Section 3: History -->
+      <div id="historySection" class="inspector-section">
+        <div class="section-title-row">
+          <h2 class="section-heading">History</h2>
+          <output id="historyDepth" class="section-meta tabular">0 undo · 0 redo</output>
+        </div>
+
+        <div class="history-btn-row">
+          <button type="button" id="btnUndo" class="secondary-btn" disabled>Undo (Ctrl+Z)</button>
+          <button type="button" id="btnRedo" class="secondary-btn" disabled>Redo (Ctrl+Y)</button>
+        </div>
+      </div>
+
+      <!-- Section 4: Time-lapse Replay -->
+      <div class="inspector-section">
+        <div class="section-title-row">
+          <h2 class="section-heading">Time-lapse replay</h2>
+          <output id="replayStepReadout" class="section-meta tabular">Step 0 / 0</output>
+        </div>
+
+        <div class="segmented-control" role="radiogroup" aria-label="Replay speed">
+          <button type="button" class="segmented-btn" data-speed="1" role="radio" aria-checked="true">1x</button>
+          <button type="button" class="segmented-btn" data-speed="2" role="radio" aria-checked="false">2x</button>
+          <button type="button" class="segmented-btn" data-speed="4" role="radio" aria-checked="false">4x</button>
+        </div>
+
+        <button type="button" id="btnReplayToggle" class="primary-btn" disabled>Play replay</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    'use strict';
+
+    /* ==========================================================================
+       Constants & Curated Printmaking Studio Palette
+       ========================================================================== */
+    const GRID_SIZE = 16;
+    const CELL_COUNT = GRID_SIZE * GRID_SIZE;
+    const STORAGE_KEY = 'pixelreplay_studio_v1';
+    const BASE_REPLAY_MS = 48;
+
+    const STUDIO_SWATCHES = [
+      '#14161A', '#4B5262', '#9AA1B2', '#FFFFFF',
+      '#1F4FE0', '#3B82F6', '#0EA5E9', '#0D9488',
+      '#15803D', '#65A30D', '#EAB308', '#F97316',
+      '#DC2626', '#BE185D', '#7C3AED', '#92400E'
+    ];
+
+    /* ==========================================================================
+       Application State
+       ========================================================================== */
+    let gridState = new Array(CELL_COUNT).fill(null);
+    let undoStack = [];
+    let redoStack = [];
+
+    let activeTool = 'brush'; // 'brush' | 'eraser' | 'fill'
+    let activeColor = '#1F4FE0';
+    let isDrawing = false;
+    let currentStrokeMap = new Map();
+
+    // Time-lapse replay state
+    let isReplaying = false;
+    let replaySpeed = 1; // 1 | 2 | 4
+    let replayTimerId = null;
+    let replayQueue = [];
+    let replayIndex = 0;
+
+    // Cached references to the 256 DOM cells
+    const cellElements = new Array(CELL_COUNT);
+
+    /* ==========================================================================
+       DOM References
+       ========================================================================== */
+    const dom = {
+      pixelGrid: document.getElementById('pixelGrid'),
+      coordReadout: document.getElementById('coordReadout'),
+      strokeReadout: document.getElementById('strokeReadout'),
+      btnExportPng: document.getElementById('btnExportPng'),
+      btnClearBoard: document.getElementById('btnClearBoard'),
+      replayProgressFill: document.getElementById('replayProgressFill'),
+      toggleGridlines: document.getElementById('toggleGridlines'),
+
+      toolsSection: document.getElementById('toolsSection'),
+      colorSection: document.getElementById('colorSection'),
+      historySection: document.getElementById('historySection'),
+
+      toolButtons: Array.from(document.querySelectorAll('[data-tool]')),
+      speedButtons: Array.from(document.querySelectorAll('[data-speed]')),
+      swatchGrid: document.getElementById('swatchGrid'),
+      colorPicker: document.getElementById('colorPicker'),
+      hexReadout: document.getElementById('hexReadout'),
+
+      btnUndo: document.getElementById('btnUndo'),
+      btnRedo: document.getElementById('btnRedo'),
+      historyDepth: document.getElementById('historyDepth'),
+
+      btnReplayToggle: document.getElementById('btnReplayToggle'),
+      replayStepReadout: document.getElementById('replayStepReadout')
+    };
+
+    /* ==========================================================================
+       DOM Initialization (256 Grid Cells + 16 Color Swatches)
+       ========================================================================== */
+    function buildGridDOM() {
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < CELL_COUNT; i++) {
+        const row = Math.floor(i / GRID_SIZE);
+        const col = i % GRID_SIZE;
+        const cell = document.createElement('div');
+        cell.className = 'pixel-cell';
+        cell.dataset.index = String(i);
+        cell.dataset.row = String(row);
+        cell.dataset.col = String(col);
+        cell.dataset.checker = (row + col) % 2 === 1 ? 'dark' : 'light';
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('aria-label', `Row ${row + 1}, Column ${col + 1}`);
+
+        cellElements[i] = cell;
+        fragment.appendChild(cell);
+      }
+      dom.pixelGrid.appendChild(fragment);
+    }
+
+    function buildSwatchesDOM() {
+      const fragment = document.createDocumentFragment();
+      STUDIO_SWATCHES.forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn';
+        btn.dataset.color = hex;
+        btn.style.backgroundColor = hex;
+        btn.setAttribute('aria-label', `Select color ${hex}`);
+        btn.setAttribute('aria-pressed', String(hex.toUpperCase() === activeColor.toUpperCase()));
+        fragment.appendChild(btn);
+      });
+      dom.swatchGrid.appendChild(fragment);
+    }
+
+    /* ==========================================================================
+       Rendering Helpers
+       ========================================================================== */
+    function renderCell(index, color) {
+      const cell = cellElements[index];
+      if (!cell) return;
+      if (color) {
+        cell.style.backgroundColor = color;
+        cell.classList.add('is-painted');
+      } else {
+        cell.style.backgroundColor = '';
+        cell.classList.remove('is-painted');
+      }
+    }
+
+    function renderFullGrid() {
+      for (let i = 0; i < CELL_COUNT; i++) {
+        renderCell(i, gridState[i]);
+      }
+    }
+
+    function updateUI() {
+      const strokeCount = undoStack.length;
+      dom.strokeReadout.textContent = `${strokeCount} ${strokeCount === 1 ? 'stroke' : 'strokes'}`;
+      dom.historyDepth.textContent = `${undoStack.length} undo · ${redoStack.length} redo`;
+
+      dom.btnUndo.disabled = isReplaying || undoStack.length === 0;
+      dom.btnRedo.disabled = isReplaying || redoStack.length === 0;
+
+      // Tool & color lock states during replay (also disabled for keyboard users)
+      dom.pixelGrid.classList.toggle('is-replaying', isReplaying);
+      dom.toolsSection.classList.toggle('is-locked', isReplaying);
+      dom.colorSection.classList.toggle('is-locked', isReplaying);
+      dom.historySection.classList.toggle('is-locked', isReplaying);
+
+      dom.toolButtons.forEach((btn) => {
+        btn.disabled = isReplaying;
+      });
+      dom.swatchGrid.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.disabled = isReplaying;
+      });
+      dom.colorPicker.disabled = isReplaying;
+
+      // Replay button & step readout
+      const totalSteps = countTotalReplaySteps();
+      if (isReplaying) {
+        dom.btnReplayToggle.disabled = false;
+        dom.btnReplayToggle.textContent = 'Stop replay';
+        dom.btnReplayToggle.classList.add('is-stop');
+        dom.replayStepReadout.textContent = `Step ${replayIndex} / ${replayQueue.length}`;
+        const pct = replayQueue.length > 0 ? (replayIndex / replayQueue.length) * 100 : 0;
+        dom.replayProgressFill.style.width = `${pct.toFixed(1)}%`;
+      } else {
+        dom.btnReplayToggle.disabled = totalSteps === 0;
+        dom.btnReplayToggle.textContent = 'Play replay';
+        dom.btnReplayToggle.classList.remove('is-stop');
+        dom.replayStepReadout.textContent = `Step 0 / ${totalSteps}`;
+        dom.replayProgressFill.style.width = '0%';
+      }
+    }
+
+    function countTotalReplaySteps() {
+      let count = 0;
+      for (let i = 0; i < undoStack.length; i++) {
+        count += undoStack[i].changes.length;
+      }
+      return count;
+    }
+
+    /* ==========================================================================
+       Tool & Color Selection
+       ========================================================================== */
+    function setActiveTool(tool) {
+      if (isReplaying) return;
+      activeTool = tool;
+      dom.toolButtons.forEach((btn) => {
+        btn.setAttribute('aria-checked', String(btn.dataset.tool === tool));
+      });
+    }
+
+    function setActiveColor(hex) {
+      if (isReplaying) return;
+      const normalized = hex.toUpperCase();
+      activeColor = normalized;
+      dom.colorPicker.value = normalized;
+      dom.hexReadout.textContent = normalized;
+
+      const swatchBtns = dom.swatchGrid.querySelectorAll('.swatch-btn');
+      swatchBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.color.toUpperCase() === normalized));
+      });
+
+      // Automatically switch from Eraser back to Brush when choosing a color
+      if (activeTool === 'eraser') {
+        setActiveTool('brush');
+      }
+    }
+
+    /* ==========================================================================
+       Branching Undo / Redo History Engine
+       ========================================================================== */
+    function recordAction(action) {
+      undoStack.push(action);
+      redoStack = []; // Clear redo branch on any new edit
+      persistState();
+      updateUI();
+    }
+
+    function undo() {
+      if (isDrawing) finalizeStroke();
+      if (isReplaying || undoStack.length === 0) return;
+      const action = undoStack.pop();
+      for (let i = action.changes.length - 1; i >= 0; i--) {
+        const { index, prevColor } = action.changes[i];
+        gridState[index] = prevColor;
+        renderCell(index, prevColor);
+      }
+      redoStack.push(action);
+      persistState();
+      updateUI();
+    }
+
+    function redo() {
+      if (isDrawing) finalizeStroke();
+      if (isReplaying || redoStack.length === 0) return;
+      const action = redoStack.pop();
+      for (let i = 0; i < action.changes.length; i++) {
+        const { index, nextColor } = action.changes[i];
+        gridState[index] = nextColor;
+        renderCell(index, nextColor);
+      }
+      undoStack.push(action);
+      persistState();
+      updateUI();
+    }
+
+    /* ==========================================================================
+       Stroke Painting, Deduplication & Iterative BFS Flood Fill
+       ========================================================================== */
+    function paintCellInStroke(index) {
+      const nextColor = activeTool === 'eraser' ? null : activeColor;
+      if (gridState[index] === nextColor) {
+        return;
+      }
+
+      // Preserve original prevColor if pointer revisits the same cell in one drag
+      if (!currentStrokeMap.has(index)) {
+        currentStrokeMap.set(index, {
+          index,
+          prevColor: gridState[index],
+          nextColor
+        });
+      } else {
+        const entry = currentStrokeMap.get(index);
+        entry.nextColor = nextColor;
+      }
+
+      gridState[index] = nextColor;
+      renderCell(index, nextColor);
+    }
+
+    function finalizeStroke() {
+      if (!isDrawing) return;
+      isDrawing = false;
+
+      if (currentStrokeMap.size > 0) {
+        recordAction({
+          type: activeTool,
+          changes: Array.from(currentStrokeMap.values())
+        });
+      }
+      currentStrokeMap.clear();
+    }
+
+    function performFloodFill(startIndex) {
+      const targetColor = gridState[startIndex];
+      const replacementColor = activeColor;
+      if (targetColor === replacementColor) return;
+
+      const visited = new Uint8Array(CELL_COUNT);
+      const queue = [startIndex];
+      visited[startIndex] = 1;
+      const changes = [];
+
+      let head = 0;
+      while (head < queue.length) {
+        const idx = queue[head++];
+        const row = Math.floor(idx / GRID_SIZE);
+        const col = idx % GRID_SIZE;
+
+        changes.push({
+          index: idx,
+          prevColor: targetColor,
+          nextColor: replacementColor
+        });
+
+        gridState[idx] = replacementColor;
+        renderCell(idx, replacementColor);
+
+        // 4-directional neighbors
+        if (row > 0) {
+          const up = idx - GRID_SIZE;
+          if (!visited[up] && gridState[up] === targetColor) {
+            visited[up] = 1;
+            queue.push(up);
+          }
+        }
+        if (row < GRID_SIZE - 1) {
+          const down = idx + GRID_SIZE;
+          if (!visited[down] && gridState[down] === targetColor) {
+            visited[down] = 1;
+            queue.push(down);
+          }
+        }
+        if (col > 0) {
+          const left = idx - 1;
+          if (!visited[left] && gridState[left] === targetColor) {
+            visited[left] = 1;
+            queue.push(left);
+          }
+        }
+        if (col < GRID_SIZE - 1) {
+          const right = idx + 1;
+          if (!visited[right] && gridState[right] === targetColor) {
+            visited[right] = 1;
+            queue.push(right);
+          }
+        }
+      }
+
+      if (changes.length > 0) {
+        recordAction({ type: 'fill', changes });
+      }
+    }
+
+    /* ==========================================================================
+       Event Delegation & Pointer Tracking
+       ========================================================================== */
+    function resolveCellFromPointer(event) {
+      // Touch and pen pointers are implicitly captured to the starting cell during drag,
+      // so pointermove must hit-test via elementFromPoint instead of trusting event.target.
+      if (
+        event.type === 'pointermove' &&
+        (event.pointerType === 'touch' || event.pointerType === 'pen') &&
+        typeof event.clientX === 'number' &&
+        typeof event.clientY === 'number'
+      ) {
+        const el = document.elementFromPoint(event.clientX, event.clientY);
+        return el ? el.closest('.pixel-cell') : null;
+      }
+
+      let cell = event.target instanceof Element ? event.target.closest('.pixel-cell') : null;
+      if (!cell && typeof event.clientX === 'number' && typeof event.clientY === 'number') {
+        const el = document.elementFromPoint(event.clientX, event.clientY);
+        cell = el ? el.closest('.pixel-cell') : null;
+      }
+      return cell;
+    }
+
+    function updateCoordinateReadout(cell) {
+      if (!cell) return;
+      const row = Number(cell.dataset.row) + 1;
+      const col = Number(cell.dataset.col) + 1;
+      dom.coordReadout.textContent = `Cell ${col}, ${row}`;
+    }
+
+    function handleGridPointerDown(event) {
+      if (isReplaying) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+      const cell = resolveCellFromPointer(event);
+      if (!cell) return;
+
+      event.preventDefault();
+      updateCoordinateReadout(cell);
+
+      const index = Number(cell.dataset.index);
+
+      if (activeTool === 'fill') {
+        performFloodFill(index);
+        return;
+      }
+
+      isDrawing = true;
+      currentStrokeMap.clear();
+      paintCellInStroke(index);
+    }
+
+    function handleGridPointerMove(event) {
+      if (isDrawing && event.pointerType === 'mouse' && event.buttons === 0) {
+        finalizeStroke();
+        return;
+      }
+
+      const cell = resolveCellFromPointer(event);
+      if (cell) {
+        updateCoordinateReadout(cell);
+      }
+
+      if (!isDrawing || isReplaying) return;
+      if (!cell) return;
+
+      const index = Number(cell.dataset.index);
+      paintCellInStroke(index);
+    }
+
+    /* ==========================================================================
+       Time-Lapse Replay Engine (Reads Directly from undoStack)
+       ========================================================================== */
+    function startReplay() {
+      if (isDrawing) finalizeStroke();
+      if (isReplaying || undoStack.length === 0) return;
+
+      // Flatten chronological committed actions into step queue
+      replayQueue = [];
+      for (let i = 0; i < undoStack.length; i++) {
+        const changes = undoStack[i].changes;
+        for (let j = 0; j < changes.length; j++) {
+          replayQueue.push({
+            index: changes[j].index,
+            color: changes[j].nextColor
+          });
+        }
+      }
+
+      if (replayQueue.length === 0) return;
+
+      isReplaying = true;
+      replayIndex = 0;
+
+      // Clear visual DOM cells only (preserve gridState and undoStack)
+      for (let i = 0; i < CELL_COUNT; i++) {
+        renderCell(i, null);
+      }
+
+      updateUI();
+      scheduleNextReplayStep();
+    }
+
+    function scheduleNextReplayStep() {
+      const delay = Math.max(8, Math.round(BASE_REPLAY_MS / replaySpeed));
+      replayTimerId = window.setTimeout(runReplayStep, delay);
+    }
+
+    function runReplayStep() {
+      if (!isReplaying) return;
+
+      if (replayIndex >= replayQueue.length) {
+        stopReplay({ restoreBoard: true });
+        return;
+      }
+
+      const step = replayQueue[replayIndex];
+      renderCell(step.index, step.color);
+      replayIndex += 1;
+      updateUI();
+
+      if (replayIndex < replayQueue.length) {
+        scheduleNextReplayStep();
+      } else {
+        // Hold briefly on final frame, then unlock controls cleanly
+        replayTimerId = window.setTimeout(() => {
+          stopReplay({ restoreBoard: true });
+        }, 180);
+      }
+    }
+
+    function stopReplay({ restoreBoard = true } = {}) {
+      if (replayTimerId !== null) {
+        window.clearTimeout(replayTimerId);
+        replayTimerId = null;
+      }
+
+      isReplaying = false;
+      replayQueue = [];
+      replayIndex = 0;
+
+      if (restoreBoard) {
+        renderFullGrid();
+      }
+
+      updateUI();
+    }
+
+    function setReplaySpeed(speed) {
+      replaySpeed = speed;
+      dom.speedButtons.forEach((btn) => {
+        btn.setAttribute('aria-checked', String(Number(btn.dataset.speed) === speed));
+      });
+      // Speed change takes effect immediately on the very next scheduled step
+    }
+
+    /* ==========================================================================
+       Clear Board (Undoable) & Export PNG
+       ========================================================================== */
+    function handleClearBoard() {
+      if (isDrawing) finalizeStroke();
+      if (isReplaying) {
+        stopReplay({ restoreBoard: false });
+      }
+
+      const changes = [];
+      for (let i = 0; i < CELL_COUNT; i++) {
+        if (gridState[i] !== null) {
+          changes.push({
+            index: i,
+            prevColor: gridState[i],
+            nextColor: null
+          });
+          gridState[i] = null;
+          renderCell(i, null);
+        }
+      }
+
+      if (changes.length > 0) {
+        recordAction({ type: 'clear', changes });
+      } else {
+        renderFullGrid();
+        updateUI();
+      }
+    }
+
+    function handleExportPng() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const cellPx = 32;
+      for (let i = 0; i < CELL_COUNT; i++) {
+        const color = gridState[i];
+        if (!color) continue;
+        const row = Math.floor(i / GRID_SIZE);
+        const col = i % GRID_SIZE;
+        ctx.fillStyle = color;
+        ctx.fillRect(col * cellPx, row * cellPx, cellPx, cellPx);
+      }
+
+      const link = document.createElement('a');
+      link.download = 'pixelreplay-art.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    /* ==========================================================================
+       Persistence (localStorage)
+       ========================================================================== */
+    function persistState() {
+      try {
+        const payload = { gridState, undoStack, redoStack };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Gracefully ignore storage quota errors
+      }
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+
+        if (
+          parsed &&
+          Array.isArray(parsed.gridState) &&
+          parsed.gridState.length === CELL_COUNT &&
+          Array.isArray(parsed.undoStack) &&
+          parsed.undoStack.every((a) => a && Array.isArray(a.changes)) &&
+          Array.isArray(parsed.redoStack) &&
+          parsed.redoStack.every((a) => a && Array.isArray(a.changes))
+        ) {
+          gridState = parsed.gridState;
+          undoStack = parsed.undoStack;
+          redoStack = parsed.redoStack;
+        }
+      } catch {
+        gridState = new Array(CELL_COUNT).fill(null);
+        undoStack = [];
+        redoStack = [];
+      }
+    }
+
+    /* ==========================================================================
+       Keyboard Shortcuts
+       ========================================================================== */
+    function handleKeyDown(event) {
+      const tag = event.target instanceof Element ? event.target.tagName : '';
+      const isInputFocused = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      // Escape always stops an active replay
+      if (event.key === 'Escape' && isReplaying) {
+        event.preventDefault();
+        stopReplay({ restoreBoard: true });
+        return;
+      }
+
+      // Space toggles active replay off instead of scrolling the page
+      if (isReplaying && event.code === 'Space' && !isInputFocused && tag !== 'BUTTON') {
+        event.preventDefault();
+        stopReplay({ restoreBoard: true });
+        return;
+      }
+
+      if (isReplaying) return;
+
+      const mod = event.ctrlKey || event.metaKey;
+
+      // Undo: Ctrl+Z / Cmd+Z
+      if (mod && !event.shiftKey && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        undo();
+        return;
+      }
+
+      // Redo: Ctrl+Y / Cmd+Shift+Z / Ctrl+Shift+Z
+      if (
+        (mod && event.key.toLowerCase() === 'y') ||
+        (mod && event.shiftKey && event.key.toLowerCase() === 'z')
+      ) {
+        event.preventDefault();
+        redo();
+        return;
+      }
+
+      if (isInputFocused || mod || event.altKey) return;
+
+      const key = event.key.toLowerCase();
+      if (key === 'b') {
+        setActiveTool('brush');
+      } else if (key === 'e') {
+        setActiveTool('eraser');
+      } else if (key === 'g') {
+        setActiveTool('fill');
+      } else if (event.code === 'Space' && tag !== 'BUTTON') {
+        event.preventDefault();
+        if (undoStack.length > 0) {
+          startReplay();
+        }
+      }
+    }
+
+    /* ==========================================================================
+       Event Bindings & Startup
+       ========================================================================== */
+    function bindEvents() {
+      // Event delegation on parent grid container ONLY
+      dom.pixelGrid.addEventListener('pointerdown', handleGridPointerDown);
+      dom.pixelGrid.addEventListener('pointermove', handleGridPointerMove);
+      dom.pixelGrid.addEventListener('pointerleave', () => {
+        if (!isDrawing) {
+          dom.coordReadout.textContent = 'Cell –, –';
+        }
+      });
+
+      // Clean stroke termination even when pointer is released outside the grid
+      window.addEventListener('pointerup', finalizeStroke);
+      window.addEventListener('pointercancel', finalizeStroke);
+      window.addEventListener('blur', finalizeStroke);
+
+      // Tool segmented control
+      dom.toolButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
+      });
+
+      // Swatch palette delegation
+      dom.swatchGrid.addEventListener('click', (event) => {
+        const btn = event.target instanceof Element ? event.target.closest('.swatch-btn') : null;
+        if (!btn) return;
+        setActiveColor(btn.dataset.color);
+      });
+
+      // Native color picker
+      dom.colorPicker.addEventListener('input', (event) => {
+        setActiveColor(event.target.value);
+      });
+
+      // History buttons
+      dom.btnUndo.addEventListener('click', undo);
+      dom.btnRedo.addEventListener('click', redo);
+
+      // Replay speed & toggle
+      dom.speedButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setReplaySpeed(Number(btn.dataset.speed)));
+      });
+
+      dom.btnReplayToggle.addEventListener('click', () => {
+        if (isReplaying) {
+          stopReplay({ restoreBoard: true });
+        } else {
+          startReplay();
+        }
+      });
+
+      // Gridlines toggle
+      dom.toggleGridlines.addEventListener('change', (event) => {
+        dom.pixelGrid.classList.toggle('show-gridlines', event.target.checked);
+      });
+
+      // Header actions
+      dom.btnClearBoard.addEventListener('click', handleClearBoard);
+      dom.btnExportPng.addEventListener('click', handleExportPng);
+
+      // Global keyboard shortcuts
+      window.addEventListener('keydown', handleKeyDown);
+    }
+
+    function init() {
+      buildGridDOM();
+      buildSwatchesDOM();
+      loadPersistedState();
+      renderFullGrid();
+      bindEvents();
+      updateUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>
