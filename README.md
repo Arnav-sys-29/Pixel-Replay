@@ -3,7 +3,7 @@
 **Script Wars 2026 · Task 02 (`pixel-replay`)**  
 Pure Vanilla HTML, CSS, and JavaScript implementation of a DOM-grid pixel art studio featuring click-and-drag painting, a branching Undo/Redo stack, and an animated Time-Lapse Replay that redraws your artwork stroke by stroke.
 
-> **Live Demo:** Enable GitHub Pages (`Settings → Pages → Deploy from branch: main / (root)`) for `https://arnav-sys-29.github.io/Pixel-Replay/`, or import this repository into Vercel.
+> **Live Demo:** https://arnav-sys-29.github.io/Pixel-Replay.
 
 ---
 
